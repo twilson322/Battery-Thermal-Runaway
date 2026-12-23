@@ -1,0 +1,8 @@
+[
+  {"charge": 1, "spacing": 2, "measured_spread": 1, "measured_seconds": 109, "measured_peak": 546.6, "seconds": 243.2857, "peak": 459.2097},
+  {"charge": 1, "spacing": 4, "measured_spread": 0, "measured_seconds": -1, "measured_peak": 140.1, "seconds": -1, "peak": 139.5833},
+  {"charge": 1, "spacing": 6, "measured_spread": 0, "measured_seconds": -1, "measured_peak": 56.3, "seconds": -1, "peak": 129.9803},
+  {"charge": 0.8, "spacing": 2, "measured_spread": 1, "measured_seconds": 145, "measured_peak": 587.6, "seconds": -1, "peak": 118.9202},
+  {"charge": 0.5, "spacing": 2, "measured_spread": 0, "measured_seconds": -1, "measured_peak": 105.5, "seconds": -1, "peak": 81.58717},
+  {"charge": 0.3, "spacing": 2, "measured_spread": 0, "measured_seconds": -1, "measured_peak": 70.7, "seconds": -1, "peak": 57.03753}
+]

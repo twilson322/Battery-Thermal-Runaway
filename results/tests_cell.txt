@@ -1,0 +1,7 @@
+testBothLanguagesAgree                           PASS  (0.1 s) 
+testCalorimeterMatchesMeasuredCells              PASS  (0.4 s) 
+testCoolingMatchesASmallStep                     PASS  (0.0 s) 
+testHeatMatchesTheTemperatureRise                PASS  (0.0 s) 
+testOvenLimitMatchesThePublishedOne              PASS  (0.1 s) 
+testParameterValidation                          PASS  (0.0 s) 
+6 of 6 tests passed

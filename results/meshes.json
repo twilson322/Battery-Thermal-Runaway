@@ -1,0 +1,12 @@
+[
+  {"mesh": "one point per cell", "failures": 1, "nodes": 4, "burnt": 0, "between_burnt_at": -1, "last": 0, "hottest_unburnt": 161.9049},
+  {"mesh": "one point per cell", "failures": 2, "nodes": 4, "burnt": 0, "between_burnt_at": -1, "last": 0, "hottest_unburnt": 161.9049},
+  {"mesh": "study", "failures": 1, "nodes": 72, "burnt": 1, "between_burnt_at": -1, "last": 13, "hottest_unburnt": 101.7508},
+  {"mesh": "study", "failures": 2, "nodes": 72, "burnt": 24, "between_burnt_at": 332.25, "last": 1189, "hottest_unburnt": 0},
+  {"mesh": "half step", "failures": 1, "nodes": 72, "burnt": 1, "between_burnt_at": -1, "last": 13.25, "hottest_unburnt": 101.5818},
+  {"mesh": "half step", "failures": 2, "nodes": 72, "burnt": 24, "between_burnt_at": 335.125, "last": 1197.25, "hottest_unburnt": 0},
+  {"mesh": "finer", "failures": 1, "nodes": 288, "burnt": 1, "between_burnt_at": -1, "last": 15.71429, "hottest_unburnt": 101.1515},
+  {"mesh": "finer", "failures": 2, "nodes": 288, "burnt": 24, "between_burnt_at": 335.5714, "last": 1205.643, "hottest_unburnt": 0},
+  {"mesh": "finest", "failures": 1, "nodes": 768, "burnt": 1, "between_burnt_at": -1, "last": 11.52727, "hottest_unburnt": 100.2954},
+  {"mesh": "finest", "failures": 2, "nodes": 768, "burnt": 24, "between_burnt_at": 346.9273, "last": 1244.2, "hottest_unburnt": 0}
+]

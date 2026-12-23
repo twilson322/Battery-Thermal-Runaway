@@ -1,0 +1,4 @@
+[
+  {"filler": "foam", "heat of the first cell": 0.8622546, "flame": 0.1286786, "filler conductivity": 0.1631552, "filler heat storage": -0.04251749, "cells around it": -0.0149508},
+  {"filler": "aerogel", "heat of the first cell": 0.822362, "flame": 0.1269197, "filler conductivity": 0.18529, "filler heat storage": 0.01915075, "cells around it": 0.4290322}
+]

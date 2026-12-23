@@ -1,0 +1,12 @@
+[
+  {"name": "Full, no plates", "measured_burnt": 5, "measured_peak": 650, "burnt": 5, "last": 92.10423, "peak": 666.3875},
+  {"name": "Full, 0.8 mm aluminum", "measured_burnt": 5, "measured_peak": 620, "burnt": 5, "last": 130.7678, "peak": 629.3281},
+  {"name": "Full, 0.8 mm copper", "measured_burnt": 5, "measured_peak": 600, "burnt": 5, "last": 158.0954, "peak": 629.3138},
+  {"name": "Full, 1.6 mm aluminum", "measured_burnt": 2, "measured_peak": 0, "burnt": 5, "last": 196.5565, "peak": 627.644},
+  {"name": "Full, 1.6 mm copper", "measured_burnt": 2, "measured_peak": 0, "burnt": 1, "last": -1, "peak": 542.3118},
+  {"name": "Full, 3.2 mm aluminum", "measured_burnt": 1, "measured_peak": 0, "burnt": 1, "last": -1, "peak": 541.5786},
+  {"name": "Full, 3.2 mm copper", "measured_burnt": 1, "measured_peak": 0, "burnt": 1, "last": -1, "peak": 540.9276},
+  {"name": "80% charged, no plates", "measured_burnt": 0, "measured_peak": 560, "burnt": 1, "last": -1, "peak": 469.0199},
+  {"name": "75% charged, no plates", "measured_burnt": 2, "measured_peak": 0, "burnt": 1, "last": -1, "peak": 443.2831},
+  {"name": "50% charged, no plates", "measured_burnt": 1, "measured_peak": 0, "burnt": 1, "last": -1, "peak": 317.8911}
+]

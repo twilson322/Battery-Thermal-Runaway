@@ -1,0 +1,15 @@
+[
+  {"oven": 115, "seconds": -1},
+  {"oven": 120, "seconds": -1},
+  {"oven": 124, "seconds": -1},
+  {"oven": 126, "seconds": -1},
+  {"oven": 127, "seconds": -1},
+  {"oven": 128, "seconds": -1},
+  {"oven": 129, "seconds": 3616.364},
+  {"oven": 130, "seconds": 3032.727},
+  {"oven": 135, "seconds": 2226.364},
+  {"oven": 140, "seconds": 1828.182},
+  {"oven": 145, "seconds": 1561.818},
+  {"oven": 150, "seconds": 1365.455},
+  {"oven": 160, "seconds": 1090.909}
+]
