@@ -83,15 +83,6 @@ std::shared_ptr<const Chemistry> nickel() {
   return chemistry;
 }
 
-PackDesign packWith(const Filler& filler, double spacing_mm, bool cooled) {
-  PackDesign design;
-  design.columns = kColumns;
-  design.filler = filler;
-  design.spacing = spacing_mm / 1000;
-  design.plate_transfer = cooled ? design.plate_transfer : 0;
-  return design;
-}
-
 Pack burn(const PackDesign& design, const std::vector<int>& failing) {
   Pack pack(design, CellDesign{}, nickel(), kStudyMesh);
   for (const int cell : failing) {
@@ -387,7 +378,7 @@ void changes() {
     cases.push_back({name, usual});
     change(cases.back().second);
   };
-  add("no flame", [](PackDesign& design) { design.flame_catch = 0; });
+  add("no flame", [](PackDesign& design) { design.outburst_catch = 0; });
   add("no metal strips", [](PackDesign& design) { design.strip_width = 0; });
   add("no plastic trays", [](PackDesign& design) { design.tray_conductivity = 0; });
   add("no filler", [](PackDesign& design) {

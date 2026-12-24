@@ -11,15 +11,24 @@ using namespace battery;
 
 namespace {
 struct Options {
-  PackDesign design;
+  Filler filler = air();
+  double spacing = 2;  // mm
+  double charge = 1;
+  bool cooled = true;
   std::vector<int> cells;
+
+  PackDesign design() const {
+    PackDesign design = packWith(filler, spacing, cooled);
+    design.charge = charge;
+    return design;
+  }
 };
 
 bool readOptions(int argc, char** argv, Options& options) {
   for (int index = 1; index < argc; ++index) {
     const auto is = [&](const char* flag) { return std::strcmp(argv[index], flag) == 0; };
     if (is("--no-cooling")) {
-      options.design.plate_transfer = 0;
+      options.cooled = false;
       continue;
     }
     if (index + 1 >= argc) {
@@ -27,27 +36,27 @@ bool readOptions(int argc, char** argv, Options& options) {
     }
     const char* value = argv[index + 1];
     if (is("--spacing")) {
-      options.design.spacing = std::atof(value) / 1000;
+      options.spacing = std::atof(value);
     } else if (is("--charge")) {
-      options.design.charge = std::atof(value) / 100;
+      options.charge = std::atof(value) / 100;
     } else if (is("--cell")) {
       options.cells.push_back(std::atoi(value));
     } else if (is("--filler")) {
       const bool foam = std::strcmp(value, "foam") == 0;
       const bool gel = std::strcmp(value, "aerogel") == 0;
-      options.design.filler = foam ? plasticFoam() : gel ? aerogel() : air();
+      options.filler = foam ? plasticFoam() : gel ? aerogel() : air();
     } else {
       return false;
     }
     ++index;
   }
-  const int count = options.design.columns * options.design.rows;
+  const PackDesign usual;
+  const int count = usual.columns * usual.rows;
   if (options.cells.empty()) {
     options.cells = {8};
   }
-  return options.design.spacing > 0 &&
-         std::all_of(options.cells.begin(), options.cells.end(),
-                     [&](int cell) { return cell >= 0 && cell < count; });
+  return options.spacing > 0 && std::all_of(options.cells.begin(), options.cells.end(),
+                                            [&](int cell) { return cell >= 0 && cell < count; });
 }
 }  // namespace
 
@@ -59,7 +68,7 @@ int main(int argc, char** argv) {
                  "[--cell 0..23]... [--no-cooling]\n");
     return 1;
   }
-  Pack pack(options.design, CellDesign{}, makeNickelChemistry());
+  Pack pack(options.design(), CellDesign{}, makeNickelChemistry());
   for (const int cell : options.cells) {
     pack.ignite(shortIn(cell));
   }

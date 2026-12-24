@@ -4,26 +4,26 @@ A simulation of a 24-cell battery pack that shows how a fire moves from cell to 
 
 The project is built in three parts:
 
-1. **One cell**: two measured reactions, a calorimeter test and an oven test (MATLAB).
-2. **A whole pack**: heat through cells, metal strips, trays, filling and cooling plate, plus flames and vented gas, on a 3D mesh in every cell (C++).
+1. **One and two cells**: two measured reactions, calorimeter and oven tests, and how a burning cell heats the one beside it, fitted to published tests (Julia, with SciML's stiff solvers).
+2. **A whole pack**: heat through cells, metal strips, trays, filling and cooling plate, plus the gas, flames and pieces that a burning cell throws out, on a 3D mesh in every cell (C++).
 3. **What stops the fire**: every pair of failing cells, random packs, less charge, and which unknowns matter most (C++).
 
 Project page, with the engine running live: https://whoistristanwilson.com/battery-thermal-runaway/
 
 ## Results
 
-- With only air between the cells and no cooling, one failed cell in the middle burns all 24, even at 8 mm of spacing. Among random packs, whose cells often burn less hot, 34% spread at 2 mm.
-- With foam or aerogel between the cells, the fire stopped in all 8,000 random packs after one failure.
+- With 3 mm of air between the cells and no cooling, one failed cell in the middle burns all 24. With 4 mm the fire stays in one cell. Among random packs, whose cells often burn less hot, 74% spread at 2 mm.
+- With foam or aerogel between the cells, the fire spread in 1 of 8,000 random packs after one failure.
 - Two failed cells with a healthy one between them can burn the whole foam pack. At 2 mm of spacing without cooling, 62 of 276 pairs spread, but only 4 of the 38 pairs that sit side by side.
-- With a cooling plate, 2 mm of foam or 1 mm of aerogel stops every pair. Without one, foam needs 10 mm.
-- Heated single cells catch fire within 8% of the measured time on average, 18% at worst.
-- For groups of cells, 13 of 15 outcomes match the tests.
+- With a cooling plate, 4 mm of foam or 2 mm of aerogel stops every pair. Without one, foam needs 8 mm.
+- Heated single cells catch fire within 8% of the measured time on average, 18% at worst. The two tests with the strongest heaters disagree with each other, so that no model with a smooth line through them can stay below 18%.
+- For groups of cells, 14 of 15 outcomes match the tests. When the fire jumps at 2 mm it takes 87 s, measured 109 s.
 
 ## Limits
 
-- Cells do not burst or throw out hot parts, and lose no mass.
-- The share of the flame that reaches the next cell is fitted to the three-cell tests. No published test of a filled pack was available to compare with.
-- When a fire jumps at 2 mm in the three-cell tests, the model is slow (243 s, measured 109 s).
+- Three numbers for the heat that a burning cell throws at the next one are fitted to the six tests of cells side by side, so those tests are not an independent check.
+- No published test of a filled pack was available to compare with. In filled packs every cell is assumed to keep its hot material inside, which is the worst case for the cells around it.
+- The model keeps about a third of all heat inside a burning cell, and calorimeters measured 17% to 24%.
 - The results are not a safety rating.
 
 ## Running It
@@ -38,24 +38,21 @@ cmake --build build
 ./build/study              # every study, about an hour on two cores, or name one
 ```
 
-The single cell needs MATLAB.
+One and two cells need Julia.
 
-```matlab
-cd tests
-runAllTests                % after the C++ study 'oven', which it compares with
-cd ../scripts
-runStudy('calorimeter')
-runStudy('oven')
+```
+julia --project=cell -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
+julia -t auto --project=cell cell/scripts/run_study.jl
 ```
 
 Then `python3 tools/export_web_data.py <site page folder> <site projects.json>` writes the page's data and this README from `results/`.
 
 ## Layout
 
-- `+battery`: the single cell and its parameters
+- `cell`: one and two cells, and the fit
 - `engine/include`, `engine/src`: reactions, the pack, stacks of flat cells, random packs and the published tests
 - `engine/apps`: `burn` runs one pack, `study` runs the studies, `live_web` is the page's interface
-- `tests`, `engine/tests`: 21 automated tests
+- `cell/test`, `engine/tests`: 45 automated tests
 - `tools`: the WebAssembly build and the page's data export
 
 ## References

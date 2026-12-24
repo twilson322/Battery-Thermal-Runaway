@@ -1,11 +1,11 @@
 [
-  {"source": "Chen", "power": 15.4513, "measured": 937.8, "model": 973.8887, "single_ring": 944.0316},
-  {"source": "Chen", "power": 15.5407, "measured": 1063.4, "model": 1114.489, "single_ring": 1080.203},
-  {"source": "Chen", "power": 15.5854, "measured": 1078.4, "model": 1088.915, "single_ring": 1056.058},
-  {"source": "Chen", "power": 14.5844, "measured": 1219, "model": 1279.964, "single_ring": 1251.107},
+  {"source": "Chen", "power": 15.4513, "measured": 937.8, "model": 974.1744, "single_ring": 944.0316},
+  {"source": "Chen", "power": 15.5407, "measured": 1063.4, "model": 1114.774, "single_ring": 1080.203},
+  {"source": "Chen", "power": 15.5854, "measured": 1078.4, "model": 1089.201, "single_ring": 1056.058},
+  {"source": "Chen", "power": 14.5844, "measured": 1219, "model": 1280.249, "single_ring": 1251.107},
   {"source": "Shelke", "power": 22.13652, "measured": 524.4, "model": 534.5714, "single_ring": 522},
   {"source": "Shelke", "power": 29.21212, "measured": 351.4, "model": 373, "single_ring": 366},
-  {"source": "Shelke", "power": 43.2117, "measured": 260.2, "model": 232.5714, "single_ring": 234},
+  {"source": "Shelke", "power": 43.2117, "measured": 260.2, "model": 232.7143, "single_ring": 234},
   {"source": "Shelke", "power": 66.52508, "measured": 171.2, "model": 139.8571, "single_ring": 148},
   {"source": "Shelke", "power": 72.9581, "measured": 107, "model": 125.2857, "single_ring": 135}
 ]

@@ -63,12 +63,22 @@ struct PackDesign {
   bool still_air = false;   // instead, let warm air rise past a single cell
   double air_temperature = 25 + kZeroCelsius;
 
-  // Burning gas leaves the cell with this much heat for every joule that stays inside.
-  double vented_per_retained = 1.0;
-  double flame_seconds = 30;  // for about two thirds of that gas to burn
-  // How much of the flame that points at a neighbour ends up heating it.
-  double flame_catch = 0.95;
+  // A burning cell throws out most of what it is made of. Tests of this type of cell found 44% to
+  // 79% (Sharp and others, 2022), and this is the middle.
+  double lost_mass = 0.61;
+  // The gas that leaves burns outside, with this much heat for every joule the reactions release.
+  double vented_per_released = 1.0;
+  // How much of the outburst that points at a neighbour heats it, and how that fades with the space
+  // in between. Fitted in cell/ to tests of cells side by side.
+  double outburst_catch = 1.57;
+  double outburst_reach = 0.00412;  // m
+  double outburst_seconds = 138;    // for about two thirds of it to arrive
 };
+
+// The usual pack with this filler. No test shows how much a burning cell throws out of a filled
+// pack, so there every cell is assumed to keep all its hot material inside, which is the worst case
+// for the cells around it.
+PackDesign packWith(const Filler& filler, double spacing_mm, bool cooled);
 
 enum class Trigger { kHeater, kShort, kNone };
 
@@ -100,9 +110,10 @@ struct CellResult {
 };
 
 struct HeatLedger {
-  double released = 0, heater = 0, electrical = 0, vented_back = 0;  // J into the pack
-  double cooled = 0;                                                 // J out of it
-  double stored = 0;                                                 // J more than at the start
+  double released = 0, heater = 0, electrical = 0, caught = 0;  // J into the pack
+  double cooled = 0, thrown_out = 0;                            // J out of it
+  double vented = 0;     // J that burning gas and pieces release outside the cells
+  double stored = 0;     // J more than at the start
   double error() const;  // share of the heat that went missing
 };
 
@@ -125,7 +136,8 @@ class Pack {
   const CellResult& result(int cell) const { return results_[cell]; }
   double averageTemperature(int cell) const;
   double burntShare(int cell) const;
-  // Share of the heat a full cell can release that is still burning as gas around this one.
+  // Heat around this cell that has not arrived anywhere yet, as a share of what a full cell can
+  // release.
   double flame(int cell) const;
   // Temperature at one point of a cell. Ring 0 is the core, layer 0 the floor.
   double temperature(int cell, int ring, int sector, int layer) const;
@@ -141,6 +153,7 @@ class Pack {
     double conductance;         // W/K
     double growth = 0;          // W/K for every K
     double radiating_area = 0;  // m2 times the effective emissivity
+    bool inside = false;        // both ends are parts of one cell
   };
   // The space between one sector of a cell and its neighbour, seen from above.
   struct Gap {
@@ -161,6 +174,7 @@ class Pack {
   }
   int cellAt(int column, int row) const { return row * design_.columns + column; }
   void addCell(int cell);
+  void joinInside(int here, int there, double conductance);
   void joinSides(int cell, int neighbour, int direction);
   void fillGap(int here, int there, const Gap& gap);
   void addBars();
@@ -171,7 +185,8 @@ class Pack {
   double react(int cell, int index, double seconds);
   void heatFromOutside(double seconds);
   void warmEvenly(const std::vector<int>& nodes, double heat);
-  void burnGas(int cell, double seconds);
+  double throwOut(int index);
+  void spreadOutburst(int cell, double seconds);
   void warmByFlame(int cell, int neighbour, double heat);
   std::vector<int> neighbours(int cell) const;
 
@@ -184,10 +199,12 @@ class Pack {
   std::vector<Link> links_;
   std::vector<Outlet> outlets_;
   std::vector<double> temperature_, capacity_, node_mass_, flow_;
+  std::vector<double> full_capacity_;
   std::vector<double> start_temperature_;
   std::vector<Progress> progress_;
   std::vector<CellResult> results_;
-  std::vector<double> unburnt_gas_;  // J, vented by each cell
+  std::vector<double> outburst_;   // J that left each cell and has not arrived anywhere yet
+  std::vector<double> mass_left_;  // share of every node that is still there
   std::vector<Start> starts_;
   double time_ = 0, step_ = 0, step_share_ = 0.4;
   HeatLedger ledger_;

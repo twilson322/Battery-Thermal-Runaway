@@ -23,13 +23,11 @@ std::shared_ptr<const Chemistry> nickel() {
 }
 
 std::unique_ptr<Pack> makePack(int filler, double spacing_mm, int cooled, double charge) {
-  PackDesign design;
-  design.filler = filler == kAir ? air() : filler == kFoam ? plasticFoam() : aerogel();
-  design.spacing = spacing_mm / 1000;
+  PackDesign design = packWith(filler == kAir    ? air()
+                               : filler == kFoam ? plasticFoam()
+                                                 : aerogel(),
+                               spacing_mm, cooled);
   design.charge = charge;
-  if (!cooled) {
-    design.plate_transfer = 0;
-  }
   return std::make_unique<Pack>(design, CellDesign{}, nickel(), kMesh);
 }
 

@@ -4,26 +4,26 @@ A simulation of a {cells}-cell battery pack that shows how a fire moves from cel
 
 The project is built in three parts:
 
-1. **One cell**: two measured reactions, a calorimeter test and an oven test (MATLAB).
-2. **A whole pack**: heat through cells, metal strips, trays, filling and cooling plate, plus flames and vented gas, on a 3D mesh in every cell (C++).
+1. **One and two cells**: two measured reactions, calorimeter and oven tests, and how a burning cell heats the one beside it, fitted to published tests (Julia, with SciML's stiff solvers).
+2. **A whole pack**: heat through cells, metal strips, trays, filling and cooling plate, plus the gas, flames and pieces that a burning cell throws out, on a 3D mesh in every cell (C++).
 3. **What stops the fire**: every pair of failing cells, random packs, less charge, and which unknowns matter most (C++).
 
 Project page, with the engine running live: {siteUrl}
 
 ## Results
 
-- With only air between the cells and no cooling, one failed cell in the middle burns all {cells}, even at {widest} mm of spacing. Among random packs, whose cells often burn less hot, {airOne}% spread at 2 mm.
-- With foam or aerogel between the cells, the fire stopped in all {filledPacks} random packs after one failure.
+- With {airUnsafe} mm of air between the cells and no cooling, one failed cell in the middle burns all {cells}. With {airSafe} mm the fire stays in one cell. Among random packs, whose cells often burn less hot, {airOne}% spread at {shown} mm.
+- With foam or aerogel between the cells, the fire spread in {filledSpread} of {filledPacks} random packs after one failure.
 - Two failed cells with a healthy one between them can burn the whole foam pack. At 2 mm of spacing without cooling, {foamPairs} of {allPairs} pairs spread, but only {neighborsSpread} of the {neighborPairs} pairs that sit side by side.
 - With a cooling plate, {foamCooled} mm of foam or {gelCooled} mm of aerogel stops every pair. Without one, foam needs {foamAlone} mm.
-- Heated single cells catch fire within {heaterError}% of the measured time on average, {heaterWorst}% at worst.
-- For groups of cells, {groupsRight} of {groupsAll} outcomes match the tests.
+- Heated single cells catch fire within {heaterError}% of the measured time on average, {heaterWorst}% at worst. The two tests with the strongest heaters disagree with each other, so that no model with a smooth line through them can stay below {leastWorst}%.
+- For groups of cells, {groupsRight} of {groupsAll} outcomes match the tests. When the fire jumps at {pairSpacing} mm it takes {pairModel} s, measured {pairTest} s.
 
 ## Limits
 
-- Cells do not burst or throw out hot parts, and lose no mass.
-- The share of the flame that reaches the next cell is fitted to the three-cell tests. No published test of a filled pack was available to compare with.
-- When a fire jumps at {pairSpacing} mm in the three-cell tests, the model is slow ({pairModel} s, measured {pairTest} s).
+- Three numbers for the heat that a burning cell throws at the next one are fitted to the six tests of cells side by side, so those tests are not an independent check.
+- No published test of a filled pack was available to compare with. In filled packs every cell is assumed to keep its hot material inside, which is the worst case for the cells around it.
+- The model keeps about a third of all heat inside a burning cell, and calorimeters measured 17% to 24%.
 - The results are not a safety rating.
 
 ## Running It
@@ -38,24 +38,21 @@ cmake --build build
 ./build/study              # every study, about an hour on two cores, or name one
 ```
 
-The single cell needs MATLAB.
+One and two cells need Julia.
 
-```matlab
-cd tests
-runAllTests                % after the C++ study 'oven', which it compares with
-cd ../scripts
-runStudy('calorimeter')
-runStudy('oven')
+```
+julia --project=cell -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
+julia -t auto --project=cell cell/scripts/run_study.jl
 ```
 
 Then `python3 tools/export_web_data.py <site page folder> <site projects.json>` writes the page's data and this README from `results/`.
 
 ## Layout
 
-- `+battery`: the single cell and its parameters
+- `cell`: one and two cells, and the fit
 - `engine/include`, `engine/src`: reactions, the pack, stacks of flat cells, random packs and the published tests
 - `engine/apps`: `burn` runs one pack, `study` runs the studies, `live_web` is the page's interface
-- `tests`, `engine/tests`: {testCount} automated tests
+- `cell/test`, `engine/tests`: {testCount} automated tests
 - `tools`: the WebAssembly build and the page's data export
 
 ## References

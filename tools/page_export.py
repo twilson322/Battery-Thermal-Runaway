@@ -19,18 +19,16 @@ def require(condition, message):
 
 
 def test_summary():
-    lines = [
-        line
-        for name in ("cell", "engine")
-        for line in Path(f"results/tests_{name}.txt").read_text().splitlines()
-        if re.search(r"\b(PASS|FAIL)\b", line)
-    ]
-    failed = [line for line in lines if "FAIL" in line]
-    require(not failed, "tests failed, fix them before exporting:\n" + "\n".join(failed))
-    seconds = sum(
-        float(m.group(1)) for line in lines for m in [re.search(r"\(([\d.]+) s\)", line)] if m
-    )
-    return {"testCount": str(len(lines)), "testSeconds": f"{10 * math.ceil(seconds / 10):.0f}"}
+    """Reads the summaries that the engine's tests and Julia's test runner printed."""
+    engine = Path("results/tests_engine.txt").read_text()
+    cell = Path("results/tests_cell.txt").read_text()
+    ended = re.findall(r"\b(PASS|FAIL)\b +\(([\d.]+) s\)", engine)
+    groups = re.findall(r"^\w[\w ]* +\| +(\d+) +(\d+) +([\d.]+)s$", cell, flags=re.M)
+    require(all(result == "PASS" for result, _ in ended), "an engine test failed, fix it first")
+    require(groups and all(good == total for good, total, _ in groups), "a cell test failed")
+    count = len(ended) + sum(int(total) for _, total, _ in groups)
+    seconds = sum(float(s) for _, s in ended) + sum(float(s) for *_, s in groups)
+    return {"testCount": str(count), "testSeconds": f"{10 * math.ceil(seconds / 10):.0f}"}
 
 
 def fill(value, numbers):
@@ -64,7 +62,7 @@ def write(slug, site_folder, registry_path, numbers, charts, extra):
     entry = next((project for project in registry["projects"] if project["slug"] == slug), None)
     require(entry, f"{slug} is not in {registry_path}; add its entry first")
     entry.update(
-        {"summary": content["summary"], "coverAlt": content["coverAlt"], "tools": ["C++", "MATLAB"]}
+        {"summary": content["summary"], "coverAlt": content["coverAlt"], "tools": ["C++", "Julia"]}
     )
     Path(registry_path).write_text(json.dumps(registry, indent=2, ensure_ascii=False) + "\n")
 

@@ -21,9 +21,18 @@ Filler aerogel() {
   return {"aerogel", 0.02, 5e-5, 1.5e5, false};
 }
 
+PackDesign packWith(const Filler& filler, double spacing_mm, bool cooled) {
+  PackDesign design;
+  design.filler = filler;
+  design.spacing = spacing_mm / 1000;
+  design.plate_transfer = cooled ? design.plate_transfer : 0;
+  design.lost_mass = filler.see_through ? design.lost_mass : 0;
+  return design;
+}
+
 double HeatLedger::error() const {
-  const double in = released + heater + electrical + vented_back;
-  return in > 0 ? std::abs(in - cooled - stored) / in : 0;
+  const double in = released + heater + electrical + caught;
+  return in > 0 ? std::abs(in - cooled - thrown_out - stored) / in : 0;
 }
 
 Pack::Pack(const PackDesign& design, const CellDesign& cell,
@@ -37,7 +46,8 @@ Pack::Pack(const PackDesign& design, const CellDesign& cell,
       nodes_per_cell_(mesh.rings * mesh.sectors * mesh.layers),
       variations_(std::move(variations)),
       results_(cell_count_),
-      unburnt_gas_(cell_count_) {
+      outburst_(cell_count_),
+      mass_left_(cell_count_ * nodes_per_cell_, 1.0) {
   variations_.resize(cell_count_);
   progress_.assign(cell_count_ * nodes_per_cell_, chemistry_->start(design_.charge));
   for (int index = 0; index < cell_count_; ++index) {
@@ -55,6 +65,7 @@ Pack::Pack(const PackDesign& design, const CellDesign& cell,
   }
   addBars();
   addOutside();
+  full_capacity_ = capacity_;
   temperature_.assign(capacity_.size(), design_.air_temperature);
   start_temperature_ = temperature_;
   flow_.resize(capacity_.size());
@@ -82,22 +93,28 @@ void Pack::addCell(int cell) {
         const double can = outermost ? cell_.can_thickness * cell_.can_conductivity : 0;
         if (!outermost) {
           const double between = std::log((outer + 0.5 * ring_width) / (inner + 0.5 * ring_width));
-          links_.push_back({here, node(cell, ring + 1, sector, layer),
-                            cell_.across_layers * angle * layer_height / between});
+          joinInside(here, node(cell, ring + 1, sector, layer),
+                     cell_.across_layers * angle * layer_height / between);
         }
         const double middle = 0.5 * (inner + outer);
         // The core evens out within milliseconds. Slowing that down changes nothing but the step.
         const double slowed = ring == 0 ? 0.1 : 1;
         const double around =
             slowed * (cell_.along_layers * ring_width + can) * layer_height / (middle * angle);
-        links_.push_back({here, node(cell, ring, (sector + 1) % mesh_.sectors, layer), around});
+        joinInside(here, node(cell, ring, (sector + 1) % mesh_.sectors, layer), around);
         if (layer + 1 < mesh_.layers) {
           const double up = (cell_.along_layers * area + can * outer * angle) / layer_height;
-          links_.push_back({here, node(cell, ring, sector, layer + 1), up});
+          joinInside(here, node(cell, ring, sector, layer + 1), up);
         }
       }
     }
   }
+}
+
+void Pack::joinInside(int here, int there, double conductance) {
+  Link link{here, there, conductance};
+  link.inside = true;
+  links_.push_back(link);
 }
 
 // Heat crosses from one cell's side to the next through the filler, in straight strips. The curved
@@ -304,6 +321,10 @@ void Pack::conduct(double seconds) {
     if (link.growth > 0) {
       conductance += link.growth * (0.5 * (first + second) - kRoom);
     }
+    if (link.inside) {
+      // What is left of a burnt cell conducts less.
+      conductance *= 0.5 * (mass_left_[link.first] + mass_left_[link.second]);
+    }
     double flow = conductance * (first - second);
     if (link.radiating_area > 0) {
       flow += kStefanBoltzmann * link.radiating_area * (fourth(first) - fourth(second));
@@ -370,25 +391,40 @@ void Pack::heatFromOutside(double seconds) {
 
 void Pack::burn(double seconds) {
   for (int cell = 0; cell < cell_count_; ++cell) {
-    double released = 0;
     double weighted = 0;
     double burnt = 0;
     for (int index = cell * nodes_per_cell_; index < (cell + 1) * nodes_per_cell_; ++index) {
-      released += react(cell, index, seconds);
+      const double released = react(cell, index, seconds);
+      // Pieces that have left the cell burn outside, and so does the gas.
+      const double left = mass_left_[index];
+      const double vented = released * (1 - left + design_.vented_per_released);
+      ledger_.released += released * left;
+      ledger_.vented += vented;
+      outburst_[cell] += vented + throwOut(index);
       weighted += temperature_[index] * node_mass_[index];
       burnt += chemistry_->burnt(progress_[index]) * node_mass_[index];
     }
-    ledger_.released += released;
     CellResult& result = results_[cell];
     result.hottest = std::max(result.hottest, weighted / cell_.mass);
     if (result.burnt_at < 0 && burnt > kBurnt * cell_.mass) {
       result.burnt_at = time_;
     }
-    if (result.burnt_at >= 0) {
-      unburnt_gas_[cell] += released * design_.vented_per_retained;
-      burnGas(cell, seconds);
-    }
   }
+  // Only once every cell has reacted, so that the order of the cells makes no difference.
+  for (int cell = 0; cell < cell_count_; ++cell) {
+    spreadOutburst(cell, seconds);
+  }
+}
+
+// Makes a part of a cell lighter as it burns. Returns the heat that the lost pieces take along.
+double Pack::throwOut(int index) {
+  mass_left_[index] = 1 - design_.lost_mass * chemistry_->burnt(progress_[index]);
+  const double before = capacity_[index];
+  capacity_[index] = full_capacity_[index] * mass_left_[index];
+  const double heat =
+      (before - capacity_[index]) * (temperature_[index] - start_temperature_[index]);
+  ledger_.thrown_out += heat;
+  return heat;
 }
 
 // Runs the reactions at one node. A hot node heats itself further, so the step is cut until the
@@ -423,18 +459,19 @@ double Pack::react(int cell, int index, double seconds) {
   return released;
 }
 
-// A flame spreads in all directions around the burning cell. Each neighbour meets the slice that it
-// covers as seen from there.
-void Pack::burnGas(int cell, double seconds) {
-  const double heat = unburnt_gas_[cell] * (1 - std::exp(-seconds / design_.flame_seconds));
-  unburnt_gas_[cell] -= heat;
+// An outburst spreads in all directions around the burning cell and fades with the distance. Each
+// neighbour meets the slice that it covers as seen from there.
+void Pack::spreadOutburst(int cell, double seconds) {
+  const double heat = outburst_[cell] * (1 - std::exp(-seconds / design_.outburst_seconds));
+  outburst_[cell] -= heat;
   const double pitch = 2 * cell_.radius + design_.spacing;
   for (const int neighbour : neighbours(cell)) {
     const int columns_apart = std::abs(neighbour % design_.columns - cell % design_.columns);
     const int rows_apart = std::abs(neighbour / design_.columns - cell / design_.columns);
     const double distance = pitch * std::hypot(columns_apart, rows_apart);
     const double slice = std::asin(cell_.radius / distance) / kPi;
-    warmByFlame(cell, neighbour, heat * design_.flame_catch * slice);
+    const double faded = (distance - 2 * cell_.radius) / design_.outburst_reach;
+    warmByFlame(cell, neighbour, heat * design_.outburst_catch * slice * std::exp(-faded * faded));
   }
 }
 
@@ -444,7 +481,7 @@ void Pack::warmByFlame(int cell, int neighbour, double heat) {
   const double top_share = top / (top + side);
   const auto warm = [&](int index, double amount) {
     temperature_[index] += amount / capacity_[index];
-    ledger_.vented_back += amount;
+    ledger_.caught += amount;
   };
   for (int sector = 0; sector < mesh_.sectors; ++sector) {
     for (int ring = 0; ring < mesh_.rings; ++ring) {
@@ -505,8 +542,8 @@ bool Pack::settled() const {
   if (std::any_of(starts_.begin(), starts_.end(), still_heating)) {
     return false;
   }
-  constexpr double kFlameOut = 100;  // J
-  if (*std::max_element(unburnt_gas_.begin(), unburnt_gas_.end()) > kFlameOut) {
+  constexpr double kFlameOut = 500;  // J
+  if (*std::max_element(outburst_.begin(), outburst_.end()) > kFlameOut) {
     return false;
   }
   return *std::max_element(temperature_.begin(),
@@ -530,7 +567,7 @@ double Pack::burntShare(int cell) const {
 }
 
 double Pack::flame(int cell) const {
-  return unburnt_gas_[cell] / (cell_.mass * chemistry_->remainingHeat(chemistry_->start(1)));
+  return outburst_[cell] / (cell_.mass * chemistry_->remainingHeat(chemistry_->start(1)));
 }
 
 double Pack::temperature(int cell, int ring, int sector, int layer) const {

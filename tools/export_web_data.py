@@ -127,6 +127,26 @@ def group_outcomes(results):
     return outcomes
 
 
+def widest_burning(results):
+    """The widest spacing at which one failed cell burns a whole open pack."""
+    air = pick(results.designs, filler="air", cooled=0, cell=MIDDLE_CELL)
+    return max(row["spacing"] for row in air if row["burnt"] == CELLS)
+
+
+def strongest_heaters(results):
+    """The two tests with the most power, as measured and modeled times, the stronger one last."""
+    rows = sorted(results.heaters, key=lambda row: row["power"])[-2:]
+    return [(row["measured"], row["model"]) for row in rows]
+
+
+def least_worst_error(results):
+    """The smallest worst error over the two strongest heaters, for any model whose times fall with
+    power as slowly as this one's."""
+    (weak, weak_model), (strong, strong_model) = strongest_heaters(results)
+    level = weak * strong_model / weak_model
+    return abs(level - strong) / (level + strong)
+
+
 def load_results():
     results = SimpleNamespace(
         **{
@@ -159,7 +179,11 @@ def check_claims(results):
         "the cell between two fires no longer burns the pack",
     )
     air = pick(results.designs, filler="air", cooled=0, cell=MIDDLE_CELL)
-    require(all(row["burnt"] == CELLS for row in air), "an open pack stops the fire")
+    require(
+        [row["burnt"] for row in air]
+        == [CELLS if row["spacing"] <= widest_burning(results) else 1 for row in air],
+        "an open pack stops the fire in between",
+    )
     require(
         all(row["burnt"] == 1 for row in results.designs if row["filler"] != "air"),
         "a filled pack spreads after one failure",
@@ -168,7 +192,7 @@ def check_claims(results):
         all(row["heat_error"] < 1e-6 for row in results.designs), "heat goes missing in a study"
     )
     require(
-        not any(row["spread"] for row in pick(results.filled, failures=1)),
+        not any(row["spread"] for row in pick(results.filled, failures=1, spacing=SHOWN_SPACING)),
         "a random filled pack spreads after one failure",
     )
     touching, spreading = neighbour_pairs(results)
@@ -181,10 +205,7 @@ def check_claims(results):
     misses = [
         (measured, modeled) for _, measured, modeled, right in results.outcomes if right is False
     ]
-    require(
-        sorted(misses) == [("Spreads", "Stops"), ("Stops", "All burn")],
-        "the model no longer errs once in each direction",
-    )
+    require(misses == [("Stops", "All burn")], "the model misses more than one stack with plates")
     worst = max(range(len(results.errors)), key=results.errors.__getitem__)
     require(results.heaters[worst]["power"] > 60, "the worst heater test is not a strong one")
     simple = pick(results.meshes, mesh="one point per cell")
@@ -250,8 +271,8 @@ def pairs_chart(results):
             ("Foam with cooling plate", shares("foam", 1)),
         ],
         xTicks=spacings,
-        yRange=[0, 80],
-        yTicks=[0, 20, 40, 60, 80],
+        yRange=[0, 100],
+        yTicks=[0, 20, 40, 60, 80, 100],
     )
 
 
@@ -263,7 +284,7 @@ def air_table(results):
             [
                 f"{row['spacing']:g} mm",
                 f"{row['burnt']} of {CELLS}",
-                f"{row['last'] / 60:.1f} minutes",
+                f"{row['last'] / 60:.1f} minutes" if row["burnt"] == CELLS else "Fire stops",
             ]
             for row in air
         ],
@@ -391,10 +412,12 @@ def numbers_for_text(results):
     charges = sorted((int(name.split()[1]) for name in open_pack), reverse=True)
     jump = next(row for row in results.pairs if row["seconds"] >= 0)
     foam_cooled = smallest_safe_spacing(together, "foam", 1)
+    (weak, _), (strong, _) = strongest_heaters(results)
     touching, spreading = neighbour_pairs(results)
     return {
         "cells": str(CELLS),
         "filledPacks": f"{sum(row['packs'] for row in pick(results.filled, failures=1)):,}",
+        "filledSpread": str(sum(row["spread"] for row in pick(results.filled, failures=1))),
         "foamPairs": str(spreading_pairs(foam_pairs)),
         "neighborPairs": str(touching),
         "neighborsSpread": str(spreading),
@@ -416,7 +439,17 @@ def numbers_for_text(results):
         "foamAlone": str(smallest_safe_spacing(together, "foam", 0)),
         "foamCooled": str(foam_cooled),
         "gelCooled": str(smallest_safe_spacing(together, "aerogel", 1)),
-        "widest": str(max(row["spacing"] for row in results.designs)),
+        "airUnsafe": str(widest_burning(results)),
+        "airSafe": str(
+            min(
+                row["spacing"]
+                for row in results.designs
+                if row["spacing"] > widest_burning(results)
+            )
+        ),
+        "shown": str(SHOWN_SPACING),
+        "strongRatio": f"{100 * strong / weak:.0f}",
+        "leastWorst": f"{100 * least_worst_error(results):.0f}",
         "packsEach": str(results.chance[0]["packs"]),
         "peakTests": str(measured_peak_count()),
         "airOne": share_spreading(
@@ -428,7 +461,7 @@ def numbers_for_text(results):
         "foamTwoCooled": share_spreading(
             results, filler="foam", cooled=1, failures=2, spacing=SHOWN_SPACING
         ),
-        "airSafeCharge": str(next(c for c in charges if open_pack[f"open {c}"]["burnt"] == 1)),
+        "airBurnsCharge": str(min(c for c in charges if open_pack[f"open {c}"]["burnt"] == CELLS)),
         "noFireCharge": str(next(c for c in charges if open_pack[f"open {c}"]["burnt"] == 0)),
         "groupsRight": str(len([1 for *_, right in results.outcomes if right])),
         "groupsAll": str(len([1 for *_, right in results.outcomes if right is not None])),

@@ -34,8 +34,10 @@ RandomPack drawPack(const PackDesign& design, std::uint64_t seed, int failures) 
   // Two of the published cells began to heat themselves 5 K apart, which is a factor of 1.8 in
   // speed.
   constexpr double kSpeedSpread = 0.3;
-  // The one missed three-cell test would need 1.5 times the fitted flame. That is two spreads away.
+  // The fit misses the warming in the tests by about this share.
   constexpr double kFlameSpread = 0.2;
+  // Between the least and the most that cells of this type threw out in tests.
+  constexpr double kLeastLost = 0.44, kMostLost = 0.79;
   constexpr double kFillerSpread = 0.15;
   constexpr double kCoolingSpread = 0.3;
 
@@ -47,11 +49,15 @@ RandomPack drawPack(const PackDesign& design, std::uint64_t seed, int failures) 
   pack.filler_conductivity = around(kFillerSpread);
   pack.filler_heat = around(kFillerSpread);
   pack.cooling = around(kCoolingSpread);
-  pack.design.flame_catch *= pack.flame;
+  pack.design.outburst_catch *= pack.flame;
   pack.design.filler.conductivity *= pack.filler_conductivity;
   pack.design.filler.conductivity_growth *= pack.filler_conductivity;
   pack.design.filler.heat_per_volume *= pack.filler_heat;
   pack.design.plate_transfer *= pack.cooling;
+
+  if (design.lost_mass > 0) {
+    pack.design.lost_mass = kLeastLost + (kMostLost - kLeastLost) * random.uniform();
+  }
 
   const int count = design.columns * design.rows;
   for (int cell = 0; cell < count; ++cell) {

@@ -151,9 +151,7 @@ void heatLeavesACellAtTheRightPace() {
 
 void allHeatIsAccountedFor() {
   for (const Filler& filler : {air(), plasticFoam(), aerogel()}) {
-    PackDesign design;
-    design.filler = filler;
-    Pack pack = burningPack(design);
+    Pack pack = burningPack(packWith(filler, 2, true));
     runToEnd(pack);
     check(pack.ledger().error() < 1e-6, "heat went missing", pack.ledger().error());
   }
@@ -176,9 +174,7 @@ void aMirroredPackBurnsTheSame() {
 }
 
 void aFinerMeshGivesTheSameFire() {
-  PackDesign design;
-  design.filler = plasticFoam();
-  design.plate_transfer = 0;
+  const PackDesign design = packWith(plasticFoam(), 2, false);
   const auto neighbour = [&](const Mesh& mesh) {
     Pack pack = burningPack(design, mesh);
     runToEnd(pack);
@@ -189,10 +185,36 @@ void aFinerMeshGivesTheSameFire() {
   check(std::abs(apart) < 5, "neighbour temperature changes with the mesh", apart);
 }
 
-void aCellBetweenTwoFiresBurns() {
+// Calorimeter tests of this type of cell found 17% of all heat in the cell itself (Darst and
+// others, 2021).
+void mostHeatLeavesTheCell() {
   PackDesign design;
-  design.filler = plasticFoam();
+  design.columns = design.rows = 1;
   design.plate_transfer = 0;
+  Pack pack(design, CellDesign{}, nickel());
+  pack.ignite(shortIn(0));
+  runToEnd(pack);
+  const HeatLedger ledger = pack.ledger();
+  const double in_cell = ledger.electrical + ledger.released - ledger.thrown_out;
+  const double all = ledger.electrical + ledger.released + ledger.vented;
+  check(in_cell / all > 0.17 && in_cell / all < 0.35, "a cell keeps the wrong share", in_cell / all);
+}
+
+void theFireJumpsWhereItDidInTests() {
+  for (const PairTest& test : pairTests()) {
+    const PairResult result = burnPair(test);
+    check((result.seconds >= 0) == test.measured_spread, "a pair ends differently", test.spacing);
+    if (test.measured_spread) {
+      check(std::abs(std::log(result.seconds / test.measured_seconds)) < 0.4,
+            "the jump takes the wrong time", result.seconds);
+    } else {
+      check(std::abs(result.peak - test.measured_peak) < 30, "a peak is off", result.peak);
+    }
+  }
+}
+
+void aCellBetweenTwoFiresBurns() {
+  const PackDesign design = packWith(plasticFoam(), 2, false);
   const auto burnt = [&](int first, int second) {
     Pack pack(design, CellDesign{}, nickel());
     pack.ignite(shortIn(first));
@@ -297,6 +319,8 @@ int main() {
       {"allHeatIsAccountedFor", allHeatIsAccountedFor},
       {"aMirroredPackBurnsTheSame", aMirroredPackBurnsTheSame},
       {"aFinerMeshGivesTheSameFire", aFinerMeshGivesTheSameFire},
+      {"mostHeatLeavesTheCell", mostHeatLeavesTheCell},
+      {"theFireJumpsWhereItDidInTests", theFireJumpsWhereItDidInTests},
       {"aCellBetweenTwoFiresBurns", aCellBetweenTwoFiresBurns},
       {"pairsLeaveOutMirrorImages", pairsLeaveOutMirrorImages},
       {"aCellFailsOnlyOnce", aCellFailsOnlyOnce},
