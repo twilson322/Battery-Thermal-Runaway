@@ -126,7 +126,7 @@
    "chart": "@heaters",
    "text": [
     "Two research groups heated single cells until they burned and timed them. My model is off by {heaterError}% on average and {heaterWorst}% at worst.",
-    "The largest errors are in the two tests with the strongest heaters. One had 10% more power and burned in {strongRatio}% of the time. Any model where more heat means a bit less time is off by at least {leastWorst}% in one of them. Cells simply differ."
+    "The largest errors are in the two tests with the strongest heaters. One had 10% more power and burned in {strongRatio}% of the time. Any model where more heat means a bit less time is off by at least {leastWorst}% in one of them. The two cells were not alike."
    ]
   },
   {
