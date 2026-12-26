@@ -1,208 +1,208 @@
 {
- "summary": "A simulated battery pack that shows how a fire moves from cell to cell, and which packs stop it even when any two cells fail at once.",
- "coverAlt": "A battery pack with round cells in which a fire spreads, with burning cells glowing orange, on raspberry red",
- "dek": "One bad cell can burn down a whole battery pack. I built a simulation of a {cells}-cell pack that follows the heat from cell to cell, compared it with published burn tests, and used it to find packs that stop the fire.",
- "figures": [
-  {
-   "value": "{airSafe} mm",
-   "label": "of open space between the cells stops the fire after one failure. With {airUnsafe} mm the whole pack burns"
-  },
-  {
-   "value": "{filledSpread}",
-   "label": "of {filledPacks} random packs with foam or aerogel between the cells spread the fire after one cell failed"
-  },
-  {
-   "value": "{foamPairs} of {allPairs}",
-   "label": "pairs of cells still burn more of a foam pack if both fail at once"
-  },
-  {
-   "value": "{heaterError}%",
-   "label": "average error in when a heated cell catches fire, over {heaterTests} published tests"
-  }
- ],
- "fireIntro": "This pack has foam between its cells. Make one cell fail and the fire stops there. Can you find two cells that burn down the whole pack?",
- "fireNote": "A cell fails when it shorts inside. That heats its core in {shortSeconds} s. Healthy cells of this kind catch fire once they stay above about {ovenLimit} °C. In filled packs, burning cells keep everything inside, which is the worst case.",
- "pairsIntro": "A safe pack should stop the fire even if two cells fail at once. Pick a design and burn one pack for every possible pair. Each small pack below shows one cell that fails first. The color of every other cell shows what happens if that one fails too.",
- "pairsNote": "Pack size counts the cells, their spacing, both trays and {plateHeight} mm for a cooling plate. The best foam pack in my study is {foamBest} L.",
- "story": [
-  {
-   "heading": "How a Fire Starts",
-   "text": "A battery cell stores energy in chemicals. If it gets too hot, they react with each other and make more heat. That speeds the reaction up until the cell burns at over 600 °C. This is called thermal runaway."
-  },
-  {
-   "heading": "One Cell",
-   "text": "I started with the chemistry. Two reactions, measured by others on this type of cell, give the heat. I wrote this model in Julia. It also finds how far a burning cell throws its heat, from tests of cells side by side."
-  },
-  {
-   "heading": "A Whole Pack",
-   "text": "Then I wrote a 3D version in C++. It splits each cell into small pieces and follows the heat through the cells, the metal strips, the trays, the filling and the flames."
-  },
-  {
-   "heading": "Checking It",
-   "text": "I compared the model with {comparisons} published burn tests of single cells, cells side by side and stacks of cells. Then I changed the pack and burned it again, thousands of times."
-  },
-  {
-   "heading": "What Stops a Fire",
-   "text": "Every cell can take some heat before it burns. A good pack spreads the heat of one fire over many cells, or carries it away, so that no single cell takes too much."
-  }
- ],
- "section": [
-  "The simulated pack, taken apart from top to bottom."
- ],
- "sectionLabels": [
-  [
-   "metal",
-   "Metal strips that carry the current, and some heat"
+  "summary": "A simulated battery pack that shows how a fire spreads from cell to cell, and which pack designs stop it even when any two cells fail at once.",
+  "coverAlt": "A battery pack with round cells in which a fire spreads, with burning cells glowing orange, on raspberry red",
+  "dek": "One faulty cell can set a whole battery pack on fire. I built a simulation of a {cells}-cell pack that calculates how the heat spreads, compared it with published burn tests, and used it to find pack designs that stop the fire.",
+  "figures": [
+    {
+      "value": "{airSafe} mm",
+      "label": "of open space between the cells stops the fire after one failure. With {airUnsafe} mm the whole pack burns"
+    },
+    {
+      "value": "{filledSpread}",
+      "label": "of {filledPacks} random packs with foam or aerogel between the cells spread the fire after one cell failed"
+    },
+    {
+      "value": "{foamPairs} of {allPairs}",
+      "label": "pairs of cells still burn more of a foam pack if both fail at once"
+    },
+    {
+      "value": "{heaterError}%",
+      "label": "average error in the time until a heated cell catches fire, over {heaterTests} published tests"
+    }
   ],
-  [
-   "upper",
-   "Plastic tray, {trayThickness} mm thick"
+  "fireIntro": "This pack has foam between its cells. Make one cell fail and the fire stops there. Can you find two cells that burn down the whole pack?",
+  "fireNote": "A cell fails when it shorts inside. That heats its core in {shortSeconds} s. Healthy cells of this kind catch fire once they stay above about {ovenLimit} °C. In filled packs, burning cells keep everything inside, which is the worst case.",
+  "pairsIntro": "A safe pack should stop the fire even if two cells fail at once. Pick a design and burn one pack for every possible pair. Each small pack below shows one cell that fails first. The color of every other cell shows what happens if that one fails too.",
+  "pairsNote": "Pack size counts the cells, their spacing, both trays and {plateHeight} mm for a cooling plate. The best foam pack in my study is {foamBest} L.",
+  "story": [
+    {
+      "heading": "How a Fire Starts",
+      "text": "A battery cell stores energy in chemicals. If it gets too hot, they react with each other and make more heat. That speeds the reaction up until the cell burns at over 600 °C. This is called thermal runaway."
+    },
+    {
+      "heading": "One Cell",
+      "text": "I started with the chemistry. Two reactions, measured by others on this type of cell, produce the heat. I wrote this model in Julia. It also estimates how far a burning cell spreads its heat, based on tests of cells side by side."
+    },
+    {
+      "heading": "A Whole Pack",
+      "text": "Then I wrote a 3D version in C++. It splits each cell into small pieces and calculates the heat flow through the cells, the metal strips, the trays, the filling and the flames."
+    },
+    {
+      "heading": "Checking It",
+      "text": "I compared the model with {comparisons} published burn tests of single cells, cells side by side and stacks of cells. Then I changed the pack and burned it again, thousands of times."
+    },
+    {
+      "heading": "What Stops a Fire",
+      "text": "Every cell can take some heat before it burns. A good pack spreads the heat of one fire over many cells, or carries it away, so that no single cell takes too much."
+    }
   ],
-  [
-   "cells",
-   "{cells} cells, {cellDiameter} mm wide and {cellHeight} mm tall"
+  "section": [
+    "The simulated pack, taken apart from top to bottom."
   ],
-  [
-   "filling",
-   "Foam or aerogel that fills the space between cells"
+  "sectionLabels": [
+    [
+      "metal",
+      "Metal strips that carry the current, and some heat"
+    ],
+    [
+      "upper",
+      "Plastic tray, {trayThickness} mm thick"
+    ],
+    [
+      "cells",
+      "{cells} cells, {cellDiameter} mm wide and {cellHeight} mm tall"
+    ],
+    [
+      "filling",
+      "Foam or aerogel that fills the space between cells"
+    ],
+    [
+      "lower",
+      "Second tray"
+    ],
+    [
+      "plate",
+      "Cooling plate, which can be left out"
+    ]
   ],
-  [
-   "lower",
-   "Second tray"
+  "results": [
+    {
+      "short": "Two fires",
+      "heading": "One Healthy Cell between Two Burning Cells",
+      "chart": "@between",
+      "text": [
+        "Next to one burning cell, a healthy cell in foam reaches {oneFire} °C and cools down again. With a burning cell on both sides it catches fire after {betweenMinutes} minutes.",
+        "That third fire is enough to burn all {cells} cells within {allMinutes} minutes. Two failed cells side by side are less dangerous. Of the {neighborPairs} pairs like that, only {neighborsSpread} spread."
+      ]
+    },
+    {
+      "short": "Safe designs",
+      "heading": "What It Takes to Stop Every Two-Cell Failure",
+      "chart": "@pairs",
+      "text": [
+        "Without a cooling plate, foam only stops every pair at {foamAlone} mm of spacing. With a plate it takes {foamCooled} mm, and aerogel needs just {gelCooled} mm.",
+        "Aerogel alone is worse than foam at wide spacing. It keeps heat in, so the few cells around a fire have to take all of it."
+      ]
+    },
+    {
+      "short": "Only air",
+      "heading": "How Much Space Air Needs",
+      "chart": "@air",
+      "text": [
+        "A burning cell throws out most of what is inside it. That heats the next cells, but it fades quickly with distance.",
+        "With {airUnsafe} mm of air between the cells, one failed cell in the middle burns all {cells}. At {airSafe} mm the fire stays in one cell. The published tests ended the same way at 2, 4 and 6 mm."
+      ]
+    },
+    {
+      "short": "Random packs",
+      "heading": "Small Differences Between Packs Matter",
+      "chart": "@chance",
+      "text": [
+        "Cells and materials always differ a little. So I burned {packsEach} random packs for each design. The random cells use peak temperatures from {peakTests} published tests.",
+        "After one failure, {airOne}% of the packs with {shown} mm of air and no cooling spread, and no filled pack did. After two random failures, {foamTwo}% of the foam packs without cooling did, and {foamTwoCooled}% with cooling. So a design that stops every pair in one pack can still fail in a slightly different one."
+      ]
+    },
+    {
+      "short": "Charge",
+      "heading": "An Emptier Battery Is Safer",
+      "chart": "@charge",
+      "text": [
+        "The pack with only air still burns completely at {airBurnsCharge}% charge. At {noFireCharge}% the failed cell does not even catch fire."
+      ]
+    },
+    {
+      "short": "Single cells",
+      "heading": "Checked against Heated Cells",
+      "chart": "@heaters",
+      "text": [
+        "Two research groups heated single cells until they burned and timed them. My model is off by {heaterError}% on average and {heaterWorst}% at worst.",
+        "The largest errors are in the two tests with the strongest heaters. One had 10% more power and burned in {strongRatio}% of the time. Any model where more heat means a bit less time is off by at least {leastWorst}% in one of them. The two cells were not alike."
+      ]
+    },
+    {
+      "short": "Groups of cells",
+      "heading": "Where the Model Is Right and Wrong",
+      "chart": "@groups",
+      "text": [
+        "For groups of cells, the model gets {groupsRight} of {groupsAll} outcomes right. It misses one stack with metal plates, where it burns all five cells and the test stopped after two.",
+        "At {pairSpacing} mm the fire jumps after {pairModel} s, and after {pairTest} s in the test. The numbers for that were fitted to these six tests."
+      ]
+    },
+    {
+      "short": "Level of detail",
+      "heading": "A Simpler Model Misses the Fire",
+      "chart": "@meshes",
+      "text": [
+        "Many pack models use a single temperature for each cell. With that simplification, my model says the failed cell never burns, because the hot core is averaged out.",
+        "With {studyPieces} pieces per cell it burns, and with {finestPieces} pieces the outcome stays the same."
+      ]
+    }
   ],
-  [
-   "plate",
-   "Cooling plate, which can be left out"
-  ]
- ],
- "results": [
-  {
-   "short": "Two fires",
-   "heading": "One Healthy Cell between Two Fires",
-   "chart": "@between",
-   "text": [
-    "Next to one burning cell, a healthy cell in foam reaches {oneFire} °C and cools down again. With a burning cell on both sides it catches fire after {betweenMinutes} minutes.",
-    "That third fire is enough to burn all {cells} cells within {allMinutes} minutes. Two failed cells side by side are less dangerous. Of the {neighborPairs} pairs like that, only {neighborsSpread} spread."
-   ]
-  },
-  {
-   "short": "Safe designs",
-   "heading": "What It Takes to Stop Every Pair",
-   "chart": "@pairs",
-   "text": [
-    "Without a cooling plate, foam only stops every pair at {foamAlone} mm of spacing. With a plate it takes {foamCooled} mm, and aerogel needs just {gelCooled} mm.",
-    "Aerogel alone is worse than foam at wide spacing. It keeps heat in, so the few cells around a fire have to take all of it."
-   ]
-  },
-  {
-   "short": "Only air",
-   "heading": "How Much Space Air Needs",
-   "chart": "@air",
-   "text": [
-    "A burning cell throws out most of what is inside it. That heats the next cells, but it fades quickly with distance.",
-    "With {airUnsafe} mm of air between the cells, one failed cell in the middle burns all {cells}. At {airSafe} mm the fire stays in one cell. The published tests ended the same way at 2, 4 and 6 mm."
-   ]
-  },
-  {
-   "short": "Random packs",
-   "heading": "No Two Packs Are the Same",
-   "chart": "@chance",
-   "text": [
-    "Cells and materials always differ a little. So I burned {packsEach} random packs for each design. The random cells use peak temperatures from {peakTests} published tests.",
-    "After one failure, {airOne}% of the packs with {shown} mm of air and no cooling spread, and no filled pack did. After two random failures, {foamTwo}% of the foam packs without cooling did, and {foamTwoCooled}% with cooling. So a design that stops every pair in one pack can still fail in a slightly different one."
-   ]
-  },
-  {
-   "short": "Charge",
-   "heading": "An Emptier Battery Is Safer",
-   "chart": "@charge",
-   "text": [
-    "The pack with only air still burns completely at {airBurnsCharge}% charge. At {noFireCharge}% the failed cell does not even catch fire."
-   ]
-  },
-  {
-   "short": "Single cells",
-   "heading": "Checked against Heated Cells",
-   "chart": "@heaters",
-   "text": [
-    "Two research groups heated single cells until they burned and timed them. My model is off by {heaterError}% on average and {heaterWorst}% at worst.",
-    "The largest errors are in the two tests with the strongest heaters. One had 10% more power and burned in {strongRatio}% of the time. Any model where more heat means a bit less time is off by at least {leastWorst}% in one of them. The two cells were not alike."
-   ]
-  },
-  {
-   "short": "Groups of cells",
-   "heading": "Where the Model Is Right and Wrong",
-   "chart": "@groups",
-   "text": [
-    "For groups of cells, the model gets {groupsRight} of {groupsAll} outcomes right. It misses one stack with metal plates, where it burns all five cells and the test stopped after two.",
-    "At {pairSpacing} mm the fire jumps after {pairModel} s, and after {pairTest} s in the test. The numbers for that were fitted to these six tests."
-   ]
-  },
-  {
-   "short": "Level of detail",
-   "heading": "A Simpler Model Misses the Fire",
-   "chart": "@meshes",
-   "text": [
-    "Many pack models give each cell a single temperature. In mine, that version says the failed cell never burns, because the hot core is averaged away.",
-    "With {studyPieces} pieces per cell it burns, and with {finestPieces} pieces the outcome stays the same."
-   ]
-  }
- ],
- "log": [
-  {
-   "title": "The Short Was Counted Twice",
-   "symptom": "The first cell gave off more heat than any measured cell.",
-   "cause": "I added the heat of the short on top of a full burn. But a short uses up energy that can then no longer burn.",
-   "fix": "That energy now comes off what the cell can still release, and a test adds up all the heat."
-  },
-  {
-   "title": "Heated Cells Burned Too Late",
-   "symptom": "Every heated cell took longer to burn than in the published tests.",
-   "cause": "The published heat capacity was for the inside of a cell. I had used it for the steel can as well.",
-   "fix": "The can and the inside now each count with their own value."
-  },
-  {
-   "title": "The Flat Cells Would Not Burn",
-   "symptom": "In the stacks of flat cells, the fire died in the first one.",
-   "cause": "One reaction in the model slows itself down, so the cell never got hot enough. In a burning cell, the sheet between the electrodes melts and shorts it.",
-   "fix": "The model now adds that short, with its speed set from one test."
-  },
-  {
-   "title": "The Fire Jumped Too Slowly",
-   "symptom": "With two cells 2 mm apart, the second one took twice as long to burn as in the test.",
-   "cause": "My burning cell kept all its material. In tests such cells throw out 44% to 79% of their weight.",
-   "fix": "Each part of a cell now gets lighter as it burns, and what leaves heats the cells around it."
-  }
- ],
- "testIntro": "{testCount} automated checks run in about {testSeconds} s. These are the main ones.",
- "tests": [
-  "All heat is accounted for, down to one part in a million.",
-  "A finer mesh and shorter steps give the same fire.",
-  "Heat crosses the space between round cells as it does on a very fine grid.",
-  "A mirrored pack burns the same way.",
-  "Heated cells burn when they did in published tests.",
-  "Stacks of flat cells stop where they did in published tests.",
-  "The fire jumps to a second cell only where it did in published tests.",
-  "A cell between two fires burns, and two fires side by side in the middle do not spread.",
-  "The Julia and C++ models agree on ovens and on cells side by side."
- ],
- "notes": [
-  {
-   "heading": "Where the Numbers Come From",
-   "text": "A script reads every number on this page from saved study results."
-  },
-  {
-   "heading": "What Was Adjusted",
-   "text": "Three numbers say how the heat that a burning cell throws out reaches the next one. I fitted them to six tests of cells side by side. Two more, for flat cells, are how much heat stays inside and how fast a cell shorts."
-  },
-  {
-   "heading": "What Is Left Out",
-   "text": "I found no published test of a foam-filled pack, so those results come from the model alone. There I assume that burning cells throw nothing out, which is the worst case for the cells around them. The results are not a safety rating."
-  },
-  {
-   "heading": "References",
-   "text": "Chen and others (2020), WRAP 146838. Shelke and others (2022), Batteries. Chen and others (2023), three-cell tests. Sharp and others (2022), lost mass, and Darst and others (2021), heat outside the cell. Torres-Castro and others (2020), J. Electrochem. Soc. Hatchard and others (2001). Kim and others (2007)."
-  }
- ],
- "run": "# The pack, in C++, from the repository folder\ncmake -S engine -B build\ncmake --build build\n./build/battery_tests\n./build/burn --filler foam --spacing 2 --cell 8 --cell 10 --no-cooling\n./build/study            # every study, about an hour on two cores, or name one\n\n# One and two cells, in Julia\njulia --project=cell -e 'using Pkg; Pkg.test()'\njulia -t auto --project=cell cell/scripts/run_study.jl\n\n# Then, for this page's data\npython3 tools/export_web_data.py <site page folder> <site projects.json>"
+  "log": [
+    {
+      "title": "The Short Circuit Was Counted Twice",
+      "symptom": "The first cell gave off more heat than any measured cell.",
+      "cause": "I added the heat of the short circuit on top of a full burn. But a short circuit uses up energy that can then no longer burn.",
+      "fix": "That energy now comes off what the cell can still release, and a test adds up all the heat."
+    },
+    {
+      "title": "Heated Cells Burned Too Late",
+      "symptom": "Every heated cell took longer to burn than in the published tests.",
+      "cause": "The published heat capacity was for the inside of a cell. I had used it for the steel can as well.",
+      "fix": "The can and the inside now each count with their own value."
+    },
+    {
+      "title": "The Flat Cells Would Not Burn",
+      "symptom": "In the stacks of flat cells, the fire died in the first one.",
+      "cause": "One reaction in the model slows itself down, so the cell never got hot enough. In a burning cell, the sheet between the electrodes melts and shorts it.",
+      "fix": "The model now adds that short, with its speed set from one test."
+    },
+    {
+      "title": "The Fire Spread Too Slowly",
+      "symptom": "With two cells 2 mm apart, the second one took twice as long to burn as in the test.",
+      "cause": "My burning cell kept all its material. In tests such cells throw out 44% to 79% of their weight.",
+      "fix": "Each part of a cell now gets lighter as it burns, and what leaves heats the cells around it."
+    }
+  ],
+  "testIntro": "{testCount} automated checks run in about {testSeconds} s. These are the main ones.",
+  "tests": [
+    "All heat is accounted for, down to one part in a million.",
+    "A finer mesh and shorter steps give the same fire.",
+    "Heat crosses the space between round cells as it does on a very fine grid.",
+    "A mirrored pack burns the same way.",
+    "Heated cells burn when they did in published tests.",
+    "Stacks of flat cells stop where they did in published tests.",
+    "The fire jumps to a second cell only where it did in published tests.",
+    "A cell between two fires burns, and two fires side by side in the middle do not spread.",
+    "The Julia and C++ models agree on ovens and on cells side by side."
+  ],
+  "notes": [
+    {
+      "heading": "Where the Numbers Come From",
+      "text": "A script reads every number on this page from saved study results."
+    },
+    {
+      "heading": "What Was Adjusted",
+      "text": "Three numbers say how the heat that a burning cell throws out reaches the next one. I fitted them to six tests of cells side by side. Two more, for flat cells, are how much heat stays inside and how fast a cell shorts."
+    },
+    {
+      "heading": "What Is Left Out",
+      "text": "I found no published test of a foam-filled pack, so those results come from the model alone. There I assume that burning cells throw nothing out, which is the worst case for the cells around them. The results are not a safety rating."
+    },
+    {
+      "heading": "References",
+      "text": "Chen and others (2020), WRAP 146838. Shelke and others (2022), Batteries. Chen and others (2023), three-cell tests. Sharp and others (2022), lost mass, and Darst and others (2021), heat outside the cell. Torres-Castro and others (2020), J. Electrochem. Soc. Hatchard and others (2001). Kim and others (2007)."
+    }
+  ],
+  "run": "# The pack, in C++, from the repository folder\ncmake -S engine -B build\ncmake --build build\n./build/battery_tests\n./build/burn --filler foam --spacing 2 --cell 8 --cell 10 --no-cooling\n./build/study            # every study, about an hour on two cores, or name one\n\n# One and two cells, in Julia\njulia --project=cell -e 'using Pkg; Pkg.test()'\njulia -t auto --project=cell cell/scripts/run_study.jl\n\n# Then, for this page's data\npython3 tools/export_web_data.py <site page folder> <site projects.json>"
 }
